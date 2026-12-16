@@ -1,0 +1,1 @@
+{"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex"},{"key":"Permissions-Policy","value":"geolocation=(self)"}]},{"source":"/(sw.js|data.js|app.js|index.html)","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}

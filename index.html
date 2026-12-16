@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex, nofollow">
+<title>La caccia di Natale</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,0..100,0..1;1,9..144,400..600,0..100,0..1&family=Manrope:wght@500;600;700&display=swap">
+<link rel="preload" as="image" href="https://d8j0ntlcm91z4.cloudfront.net/user_349qskOhOnEDoTRW1ibTUon7oot/hf_20261211_142737_47d8d59e-eb55-4f01-9a8d-86f4573acc45.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div id="testbar" hidden>MODALITÀ PROVA · tocca la mappa per spostarti</div>
+
+<main id="app">
+  <!-- Copertina -->
+  <section id="v-start" class="view card-view" hidden>
+    <div class="hero" aria-hidden="true"></div>
+    <div class="lights" aria-hidden="true"></div>
+    <div class="start-inner">
+      <div class="ornament enter"><svg class="holly" viewBox="0 0 64 28" aria-hidden="true"><path d="M30 16C24 6 12 4 3 9c4 1 5 4 4 7 3-1 6 0 7 3 2-2 5-2 7 0 1-3 5-4 9-3z" fill="#2f7a52"/><path d="M34 16c6-10 18-12 27-7-4 1-5 4-4 7-3-1-6 0-7 3-2-2-5-2-7 0-1-3-5-4-9-3z" fill="#24603f"/><circle cx="28" cy="18" r="4" fill="#d8344a"/><circle cx="36" cy="18" r="4" fill="#c22a40"/><circle cx="32" cy="12.5" r="4" fill="#e8455a"/></svg></div>
+      <h1 id="t-title" class="enter"></h1>
+      <p class="sub enter-2" id="t-sub"></p>
+      <p class="intro enter-2" id="t-intro"></p>
+      <form id="f-start" class="answer enter-3">
+        <input id="i-start" class="dark-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="La parola sul biglietto" aria-label="Parola d'inizio">
+        <button class="btn btn-gold">Apri</button>
+      </form>
+      <p class="msg" id="m-start" role="status"></p>
+    </div>
+  </section>
+
+  <!-- Indovinello -->
+  <section id="v-riddle" class="view card-view" hidden>
+    <div class="route enter" id="r-route" aria-hidden="true"></div>
+    <article class="paper enter-2">
+      <div class="seal" id="r-seal" aria-hidden="true"></div>
+      <div class="eyebrow" id="r-progress"></div>
+      <h2 id="r-title">Indovinello</h2>
+      <p class="riddle drop" id="r-text"></p>
+      <form id="f-riddle" class="answer">
+        <input id="i-riddle" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="La tua risposta" aria-label="Risposta">
+        <button class="btn btn-wine">Prova</button>
+      </form>
+      <p class="msg" id="m-riddle" role="status"></p>
+      <div id="r-hints"></div>
+      <button class="btn btn-ghost btn-block" id="b-hint">Un aiutino</button>
+    </article>
+    <div class="letters enter-3" id="r-letters" aria-label="Lettere raccolte"></div>
+  </section>
+
+  <!-- Mappa / viaggio -->
+  <section id="v-travel" class="view" hidden>
+    <div id="map"></div>
+    <div class="heat-glow" aria-hidden="true"></div>
+    <div class="hud top">
+      <div class="dest glass" id="tr-dest"></div>
+    </div>
+    <div class="hud bottom">
+      <div class="meter glass" id="meter" role="status" aria-live="polite">
+        <div class="meter-top">
+          <div class="glyph" id="glyph" aria-hidden="true"></div>
+          <div>
+            <div class="temp" id="temp-label">Cerco il GPS…</div>
+            <div class="temp-sub" id="trend">Tieni il telefono all'aperto</div>
+          </div>
+        </div>
+        <div class="thermo" id="thermo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="meta"><span id="hint-zone"></span><span id="acc"></span></div>
+      </div>
+      <div class="tools">
+        <button class="btn btn-ghost btn-sm glass" id="b-center">Dove sono</button>
+        <button class="btn btn-ghost btn-sm glass" id="b-riddle-again">Indovinello</button>
+        <button class="btn btn-ghost btn-sm glass" id="b-wake">Schermo: no</button>
+      </div>
+      <div class="tools test-only" hidden>
+        <button class="btn btn-ghost btn-sm glass" id="b-near">Prova: vai vicino</button>
+        <button class="btn btn-ghost btn-sm glass" id="b-arrive">Prova: arriva</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Arrivo -->
+  <section id="v-arrived" class="view card-view" hidden>
+    <div class="route enter" id="a-route" aria-hidden="true"></div>
+    <article class="paper enter-2">
+      <div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:26px;height:26px;stroke-width:2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="eyebrow" id="a-progress"></div>
+      <h2 id="a-name"></h2>
+      <p id="a-text"></p>
+      <div class="treasure" id="a-treasure-box"><div class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5M12 9c-2.6 0-5-1-5-3a2 2 0 0 1 3.8-.9C11.4 6.2 12 7.6 12 9zM12 9c2.6 0 5-1 5-3a2 2 0 0 0-3.8-.9C12.6 6.2 12 7.6 12 9z"/></svg></div><div class="t" id="a-treasure"></div></div>
+      <div class="letterbox" id="a-letter" hidden>
+        <span id="a-letter-l">La lettera di questa tappa</span><b id="a-letter-v"></b>
+      </div>
+      <div id="a-check" hidden>
+        <div class="divider"></div>
+        <div class="eyebrow">Prima di ripartire</div>
+        <p class="riddle" id="c-text"></p>
+        <form id="f-check" class="answer">
+          <input id="i-check" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Risposta" aria-label="Risposta alla domanda sul posto">
+          <button class="btn btn-wine">Prova</button>
+        </form>
+        <p class="msg" id="m-check" role="status"></p>
+        <button class="btn btn-ghost btn-block" id="b-chint">Un aiutino</button>
+        <p class="hint" id="c-hint" hidden></p>
+      </div>
+      <button class="btn btn-gold btn-block" id="b-next" hidden>Prossimo indovinello →</button>
+    </article>
+    <div class="letters enter-3" id="a-letters" aria-label="Lettere raccolte"></div>
+  </section>
+
+  <!-- Fine -->
+  <section id="v-end" class="view card-view" hidden>
+    <div class="hero" aria-hidden="true"></div>
+    <div class="lights" aria-hidden="true"></div>
+    <div class="end-inner">
+      <div class="heart enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.4-4.5-9.4-9.1C1.2 8.1 3.4 5 6.6 5c2 0 3.3 1 4.1 2.2.6.8 1.1.8 1.6 0C13.1 6 14.4 5 16.4 5c3.2 0 5.4 3.1 4 6.4-2 4.6-8.4 9.1-8.4 9.1z"/></svg></div>
+      <h1 id="e-title" class="enter">Ce l'hai fatta</h1>
+      <div class="letters enter-2" id="e-letters"></div>
+      <p class="intro enter-2" id="e-text"></p>
+      <p class="sub enter-3" id="e-treasure"></p>
+    </div>
+  </section>
+
+  <!-- Calibrazione -->
+  <section id="v-cal" class="view card-view" hidden>
+    <article class="paper">
+      <div class="eyebrow">Solo per l'organizzatore</div>
+      <h2>Calibrazione coordinate</h2>
+      <p class="small" style="color:var(--paper-mute)">Mettiti nel punto esatto della tappa e aspetta che la precisione scenda sotto i 10 m. La media delle ultime letture è più affidabile della singola.</p>
+      <div class="cal" id="cal-now">In attesa del GPS…</div>
+      <div class="cal" id="cal-avg"></div>
+      <button class="btn btn-wine btn-block" id="b-cal-copy">Copia posizione media</button>
+      <button class="btn btn-ghost btn-block" id="b-cal-reset">Azzera media</button>
+      <p class="msg" id="m-cal"></p>
+      <ol id="cal-list" class="cal-list"></ol>
+    </article>
+  </section>
+</main>
+
+<div id="menu">
+  <button class="btn btn-ghost glass" id="b-menu" aria-label="Menu">⋯</button>
+  <div id="menu-pop" class="glass" hidden>
+    <button class="btn btn-ghost btn-sm" id="b-reset">Ricomincia da capo</button>
+    <div class="small" id="battery"></div>
+  </div>
+</div>
+<div id="toast" class="glass" role="status" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="pisello.js"></script>
+</body>
+</html>
